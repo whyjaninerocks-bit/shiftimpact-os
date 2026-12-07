@@ -1,3 +1,4 @@
+import { callerIp, rateLimit } from "@/lib/auth/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 
@@ -235,6 +236,8 @@ function buildUserMessage(
 
 // ── Route handler ─────────────────────────────────────────────────────────────
 export async function POST(req: NextRequest) {
+  const limited = await rateLimit("decide-probe", callerIp(req), 10, 3600);
+  if (limited) return limited;
   try {
     const { decision, conversation, probeNumber, mode } = await req.json();
 

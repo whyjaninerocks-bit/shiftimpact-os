@@ -7,6 +7,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 export const runtime = "nodejs";
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! });
@@ -40,6 +42,9 @@ Extract into this exact structure:
 }`;
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const formData = await req.formData();
     const file = formData.get("file") as File | null;

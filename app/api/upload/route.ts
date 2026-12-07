@@ -19,6 +19,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+import { requireShiftImpactAdmin } from "@/lib/auth/require-session";
+
 // ─── Supabase admin client ────────────────────────────────────────────────────
 
 function getSupabase() {
@@ -87,6 +89,9 @@ function buildStoragePath(
 // ─── Route handler ────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const adminError = await requireShiftImpactAdmin();
+  if (adminError) return adminError;
+
   // ── 1. Parse multipart form data ──────────────────────────────────────────
   let formData: FormData;
   try {
@@ -182,6 +187,9 @@ export async function POST(req: NextRequest) {
 // Body: { path: string }
 
 export async function DELETE(req: NextRequest) {
+  const adminError = await requireShiftImpactAdmin();
+  if (adminError) return adminError;
+
   let body: { path?: string };
   try {
     body = await req.json();

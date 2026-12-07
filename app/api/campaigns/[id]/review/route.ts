@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { validateOwnedFieldUpdate } from "@/lib/reviewFields";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 function unauthorized() {
   return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 }
@@ -11,6 +13,9 @@ function badRequest(message: string) {
 }
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const secret = process.env.REVIEW_API_SECRET;
   if (secret) {
     const header = request.headers.get("x-review-secret");

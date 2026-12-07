@@ -4,6 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getModel } from "@/lib/ai-model";
 import { createHash } from "crypto";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 export const maxDuration = 60; // seconds — Apify actors need time to run
 
 const APIFY_TOKEN = process.env.APIFY_API_TOKEN;
@@ -195,6 +197,9 @@ const CLASSIFY_TOOL: Anthropic.Tool = {
 // Returns: { signals_found, signals_new, signals_duplicate, company_profile_summary, queue_id }
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
   const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 

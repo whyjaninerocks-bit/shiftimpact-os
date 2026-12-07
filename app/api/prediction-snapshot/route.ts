@@ -15,6 +15,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+import { isInternalServerCall, requireShiftImpactSession } from "@/lib/auth/require-session";
+
 function getSupabase() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -45,6 +47,9 @@ interface PredictionRow {
 const nowIso = () => new Date().toISOString();
 
 export async function POST(req: NextRequest) {
+  const authError = isInternalServerCall(req) ? null : await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const { campaign_id, frame_brief_id } = await req.json();
     if (!campaign_id || !frame_brief_id) {

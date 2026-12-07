@@ -11,6 +11,8 @@ import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 // ─── Pre-baked channel win conditions ────────────────────────────────────────
 
 interface ChannelWinSpec {
@@ -60,6 +62,9 @@ const CHANNEL_WIN: Record<string, ChannelWinSpec> = {
 // ─── Route ────────────────────────────────────────────────────────────────────
 
 export async function POST(request: Request) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "ANTHROPIC_API_KEY not configured" }, { status: 500 });
 

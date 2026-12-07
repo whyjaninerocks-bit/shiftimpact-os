@@ -15,6 +15,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 import { getModel } from "@/lib/ai-model";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 function getSupabase() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -50,6 +52,9 @@ const CHANNEL_DEPARTMENTS: Record<string, string> = {
 };
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const { campaign_id, frame_brief_id } = await req.json();
     if (!campaign_id || !frame_brief_id) {
@@ -237,6 +242,9 @@ Return ONLY the JSON.`;
 // ─── GET — fetch existing autodrafts for a campaign ──────────────────────────
 
 export async function GET(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const { searchParams } = new URL(req.url);
     const campaign_id = searchParams.get("campaign_id");

@@ -5,7 +5,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const body = await req.json();
     const { campaign_id, stage, channel, department, brief_body, propagation_mechanism, idea_led_vs_spend_led } = body;

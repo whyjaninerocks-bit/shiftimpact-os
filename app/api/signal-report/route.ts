@@ -23,6 +23,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 import { getModel } from "@/lib/ai-model";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 // ─── Supabase admin client ───────────────────────────────────────────────────
 
 function getSupabase() {
@@ -376,6 +378,9 @@ Generate the signal intelligence report for this week.`;
 // ─── Route handler ────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const body: SignalReportRequest = await req.json();
     const { campaign_id, week_number } = body;

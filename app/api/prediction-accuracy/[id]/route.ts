@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { computeVerdict } from "@/lib/prediction-verdict";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 export const dynamic = "force-dynamic";
 
 // Fields that make up "the prediction itself" — locked forever once set
@@ -18,6 +20,9 @@ type CorrectionEntry = {
 };
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const { id } = await params;
   const body = await req.json();
   const supabase = createAdminClient();
@@ -123,6 +128,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const { id } = await params;
   const supabase = createAdminClient();
 

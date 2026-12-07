@@ -3,6 +3,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCategoryFrameworkByIndustry, type AuditCategoryFramework } from "@/lib/data";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 // ─── Per-Market Intelligence Profiles ────────────────────────────────────────
@@ -586,6 +588,9 @@ JSON STRUCTURE:
 // ─── Handler ──────────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const body = await req.json() as {
       brand_name: string;

@@ -12,14 +12,14 @@
 // client-facing report routes hardened in this phase.
 
 import { NextRequest, NextResponse } from "next/server";
-import { requireSession } from "@/lib/auth/require-session";
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
 import { revokePortalTokens } from "@/lib/portal/access-token";
 
 export async function POST(
   _req: NextRequest,
   { params }: { params: Promise<{ campaignId: string }> }
 ) {
-  const authError = await requireSession();
+  const authError = await requireShiftImpactSession();
   if (authError) return authError;
 
   try {

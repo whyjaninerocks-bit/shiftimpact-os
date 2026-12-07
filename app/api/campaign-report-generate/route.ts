@@ -28,6 +28,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 import { getModel } from "@/lib/ai-model";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 function getSupabase() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -386,6 +388,9 @@ async function getOrCreateReport(
 // ─── Main handler ─────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = getSupabase();
   const anthropic = getAnthropic();
 
@@ -487,6 +492,9 @@ export async function POST(req: NextRequest) {
 
 // ── GET: retrieve most recent report for a campaign ────────────────────────
 export async function GET(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = getSupabase();
   const { searchParams } = new URL(req.url);
   const campaign_id = searchParams.get("campaign_id");

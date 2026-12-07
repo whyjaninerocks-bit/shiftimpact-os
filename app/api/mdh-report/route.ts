@@ -24,6 +24,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 // ─── Category AQS benchmarks ──────────────────────────────────────────────────
 // Seeded from FMCG / consumer brand norms. Calibrates against actual data over time.
 
@@ -143,6 +145,9 @@ function aqsAction(
 // ─── Route Handler ────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const body: MdhReportRequest = await req.json();
     const {

@@ -27,6 +27,8 @@ import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "crypto";
 import { getModel } from "@/lib/ai-model";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 function getSupabase() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -343,6 +345,9 @@ Produce the 4-part client-safe finding.`;
 // ─── Main handler ─────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = getSupabase();
   const anthropic = getAnthropic();
 

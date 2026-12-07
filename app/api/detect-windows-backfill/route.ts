@@ -6,9 +6,16 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { detectWindowAlerts } from "@/lib/window-alerts";
 
+import { routeDisabled } from "@/lib/auth/require-session";
+
+// Security remediation: the handler is kept below; set to false (one line) to re-enable.
+const ROUTE_DISABLED: boolean = true;
+
 export const maxDuration = 60;
 
 export async function GET() {
+  if (ROUTE_DISABLED) return routeDisabled("One-time backfill, already run. Removed by Security remediation 8 Oct 2026.");
+
   const supabase = createAdminClient();
   const started  = Date.now();
 

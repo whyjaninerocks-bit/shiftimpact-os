@@ -14,6 +14,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import type { DataPreferences } from "@/lib/types";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 function getSupabase() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -25,6 +27,9 @@ function getSupabase() {
 // ─── GET ──────────────────────────────────────────────────────────────────────
 
 export async function GET(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const { searchParams } = new URL(req.url);
   const campaign_id = searchParams.get("campaign_id");
 
@@ -49,6 +54,9 @@ export async function GET(req: NextRequest) {
 // ─── POST ─────────────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const body = await req.json();
     const { campaign_id, ...fields } = body;

@@ -8,6 +8,8 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { synthesizePitchAngle } from "@/lib/window-synthesis";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 export const dynamic = "force-dynamic";
 
 const WINDOW_PRIORITY: Record<string, number> = {
@@ -23,6 +25,9 @@ const WINDOW_PRIORITY: Record<string, number> = {
 };
 
 export async function GET() {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
   const sevenDaysAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
   const today = new Date().toLocaleDateString("en-MY", {

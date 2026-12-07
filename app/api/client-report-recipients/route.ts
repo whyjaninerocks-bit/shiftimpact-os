@@ -3,10 +3,10 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requireSession } from "@/lib/auth/require-session";
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
 
 export async function POST(req: NextRequest) {
-  const authError = await requireSession();
+  const authError = await requireShiftImpactSession();
   if (authError) return authError;
 
   try {

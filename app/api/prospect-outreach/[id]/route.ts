@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 // ─── GET /api/prospect-outreach/[id] ─────────────────────────────────────────
 // Fetch a single outreach record with person + company context.
 
@@ -8,6 +10,9 @@ export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
   const { id } = await params;
 
@@ -58,6 +63,9 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
   const { id }   = await params;
 

@@ -9,12 +9,17 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import Anthropic from "@anthropic-ai/sdk";
 import { getModel } from "@/lib/ai-model";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 export const maxDuration = 60;
 
 export async function POST(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const { id } = await params;
   const supabase = createAdminClient();
 

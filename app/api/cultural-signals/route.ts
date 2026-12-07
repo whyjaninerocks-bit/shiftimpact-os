@@ -9,6 +9,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { getModel } from "@/lib/ai-model";
 import { isValidDurabilityStatus, suggestReassessDate } from "@/lib/cultural-signal-picker";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 const INDUSTRY_OPTIONS = [
   "FMCG", "Financial Services", "Technology", "Retail", "QSR",
   "Healthcare", "Property", "Education", "Insurance", "Automotive",
@@ -75,6 +77,9 @@ Return valid JSON only, no explanation, no markdown:
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function GET() {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("cultural_signals")
@@ -86,6 +91,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
   const body = await req.json();
 

@@ -33,6 +33,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import Anthropic from "@anthropic-ai/sdk";
 
+import { routeDisabled } from "@/lib/auth/require-session";
+
+// Security remediation: the handler is kept below; set to false (one line) to re-enable.
+const ROUTE_DISABLED: boolean = true;
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface DsemRequest {
@@ -158,6 +163,8 @@ Example tone: "There are signs this week that the brand is generating conversati
 // ─── Route Handler ────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  if (ROUTE_DISABLED) return routeDisabled("dark_social_readings table does not exist in the live database. Deprecated 8 Oct 2026.");
+
   try {
     const body: DsemRequest = await req.json();
     const {
@@ -274,6 +281,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  if (ROUTE_DISABLED) return routeDisabled("dark_social_readings table does not exist in the live database. Deprecated 8 Oct 2026.");
+
   const { searchParams } = new URL(req.url);
   const campaign_id = searchParams.get("campaign_id");
   if (!campaign_id) return NextResponse.json({ error: "campaign_id required" }, { status: 400 });

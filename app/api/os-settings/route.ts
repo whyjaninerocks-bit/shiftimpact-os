@@ -9,6 +9,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+import { requireShiftImpactAdmin } from "@/lib/auth/require-session";
+
 function getSupabase() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -18,6 +20,9 @@ function getSupabase() {
 }
 
 export async function GET() {
+  const adminError = await requireShiftImpactAdmin();
+  if (adminError) return adminError;
+
   const supabase = getSupabase();
   const { data, error } = await supabase
     .from("os_settings")
@@ -28,6 +33,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const adminError = await requireShiftImpactAdmin();
+  if (adminError) return adminError;
+
   const { key, value } = await req.json();
   if (!key || !value) {
     return NextResponse.json({ error: "key and value are required" }, { status: 400 });

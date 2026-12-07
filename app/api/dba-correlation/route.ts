@@ -25,6 +25,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import Anthropic from "@anthropic-ai/sdk";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function healthToScore(health: string | null | undefined): number {
@@ -104,6 +106,9 @@ const DBA_CORRELATION_TOOL = {
 // ─── Route Handler ────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const body = await req.json();
     const { campaign_id, strategy_notes = "" } = body;
@@ -305,6 +310,9 @@ ALL OUTPUT IS INTERNAL — never client-facing.`;
 }
 
 export async function GET(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const { searchParams } = new URL(req.url);
   const campaign_id = searchParams.get("campaign_id");
   if (!campaign_id) return NextResponse.json({ error: "campaign_id required" }, { status: 400 });

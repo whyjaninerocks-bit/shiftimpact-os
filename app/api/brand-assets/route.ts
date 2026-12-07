@@ -24,6 +24,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 function getSupabase() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -83,6 +85,9 @@ async function recomputeConsistencyScores(supabase: ReturnType<typeof getSupabas
 // ─── GET — list assets for a client ──────────────────────────────────────────
 
 export async function GET(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const clientId = req.nextUrl.searchParams.get("client_id");
 
   if (!clientId) {
@@ -110,6 +115,9 @@ export async function GET(req: NextRequest) {
 // ─── POST — create, update, or set deployed list ─────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const body = await req.json();
     const { action } = body as { action: string };

@@ -2,6 +2,11 @@ import { createClient } from "@/lib/supabase/server";
 import { createPortalSession } from "@/lib/stripe";
 import { NextResponse } from "next/server";
 
+import { routeDisabled } from "@/lib/auth/require-session";
+
+// Security remediation: the handler is kept below; set to false (one line) to re-enable.
+const ROUTE_DISABLED: boolean = true;
+
 /**
  * POST /api/stripe/portal
  *
@@ -9,6 +14,8 @@ import { NextResponse } from "next/server";
  * can manage their subscription, update payment method, cancel, etc.
  */
 export async function POST(request: Request) {
+  if (ROUTE_DISABLED) return routeDisabled("No ShiftImpact product is sold through Stripe; purchases table does not exist.");
+
   try {
     const supabase = await createClient();
     const {

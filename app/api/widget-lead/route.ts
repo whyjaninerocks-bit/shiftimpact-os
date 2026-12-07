@@ -1,3 +1,4 @@
+import { callerIp, rateLimit } from "@/lib/auth/rate-limit";
 // app/api/widget-lead/route.ts
 // Public endpoint — no auth required. CORS open for embeds + external demos.
 //
@@ -13,6 +14,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateDecideReportHtml } from "@/lib/email/decide-report";
+
+import { requireShiftImpactAdmin } from "@/lib/auth/require-session";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +40,8 @@ export async function OPTIONS() {
 }
 
 export async function POST(req: NextRequest) {
+  const limited = await rateLimit("widget-lead", callerIp(req), 30, 3600);
+  if (limited) return limited;
   const body = await req.json().catch(() => ({}));
   const { session_id, decision_text, assumption_category } = body;
 
@@ -143,6 +148,8 @@ async function matchProspectDomain(
 }
 
 export async function PATCH(req: NextRequest) {
+  const limited = await rateLimit("widget-lead", callerIp(req), 30, 3600);
+  if (limited) return limited;
   const body = await req.json().catch(() => ({}));
   const {
     session_id,
@@ -337,6 +344,9 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  const adminError = await requireShiftImpactAdmin();
+  if (adminError) return adminError;
+
   // Internal only — list recent leads for Janine
   const supabase = createAdminClient();
   const { data, error } = await supabase

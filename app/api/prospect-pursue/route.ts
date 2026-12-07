@@ -3,6 +3,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getModel } from "@/lib/ai-model";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 export const maxDuration = 60;
 
 // ─── Deep dive tool ───────────────────────────────────────────────────────────
@@ -95,6 +97,9 @@ const DEEP_TOOL: Anthropic.Tool = {
 //   5. Return deep dive content
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase  = createAdminClient();
   const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 

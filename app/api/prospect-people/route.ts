@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 // ─── GET /api/prospect-people ─────────────────────────────────────────────────
 // Query params:
 //   company_id        — required: list people for a company
@@ -9,6 +11,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 //   suppressed        — "true" to include suppressed (default: exclude)
 
 export async function GET(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
   const { searchParams } = new URL(req.url);
 
@@ -48,6 +53,9 @@ export async function GET(req: NextRequest) {
 //         previous_interaction?, network_connection_status? }
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
 
   let body: Record<string, unknown>;
@@ -110,6 +118,9 @@ export async function POST(req: NextRequest) {
 // Used primarily to update Relationship Intelligence fields
 
 export async function PATCH(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
 
   let body: Record<string, unknown>;

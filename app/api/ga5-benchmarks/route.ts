@@ -14,6 +14,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 export const dynamic = "force-dynamic";
 
 const GA5_MIN_N = 5;
@@ -33,6 +35,9 @@ function avg(arr: (number | null)[]): number | null {
 }
 
 export async function GET(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const campaignId = req.nextUrl.searchParams.get("campaign_id");
     if (!campaignId) {

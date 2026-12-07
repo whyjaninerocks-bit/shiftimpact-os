@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createHash } from "crypto";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 // ─── Fingerprint helper ───────────────────────────────────────────────────────
 // MD5 of (company_id + signal_category + signal_type + normalised signal_text)
 // Normalise: lowercase, collapse whitespace, trim to 300 chars
@@ -25,6 +27,9 @@ function buildFingerprint(
 //   offset           — pagination offset
 
 export async function GET(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
   const { searchParams } = new URL(req.url);
 
@@ -72,6 +77,9 @@ export async function GET(req: NextRequest) {
 // Returns: { signal, duplicate: boolean }
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
 
   let body: Record<string, unknown>;

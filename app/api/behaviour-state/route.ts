@@ -24,6 +24,8 @@ import {
   computeStall,
 } from "@/app/api/consumer-state-transition/route";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 // ─── Supabase admin client ────────────────────────────────────────────────────
 
 function getSupabase() {
@@ -298,6 +300,9 @@ function mondayOfCurrentWeek(): string {
 // ─── Route handler ────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const body: BehaviourStateRequest = await req.json();
     const { campaign_id, week_number } = body;

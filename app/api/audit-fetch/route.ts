@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 const APIFY_TOKEN = process.env.APIFY_API_TOKEN;
 const APIFY_BASE = "https://api.apify.com/v2";
 
@@ -709,6 +711,9 @@ async function fetchYouTubeChannel(channelUrl: string, brandName: string): Promi
 
 // ── Handler ───────────────────────────────────────────────────────────────────
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const body = (await req.json()) as {
       platform: string;

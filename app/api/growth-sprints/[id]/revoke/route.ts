@@ -10,12 +10,19 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireGrowthSprintAuth } from "@/lib/growth-sprint/auth";
 
+import { routeDisabled } from "@/lib/auth/require-session";
+
+// Security remediation: the handler is kept below; set to false (one line) to re-enable.
+const ROUTE_DISABLED: boolean = true;
+
 export const dynamic = "force-dynamic";
 
 export async function POST(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  if (ROUTE_DISABLED) return routeDisabled("Growth Sprint is dormant until a pilot requires migration 0067.");
+
   try {
     const authError = await requireGrowthSprintAuth();
     if (authError) return authError;

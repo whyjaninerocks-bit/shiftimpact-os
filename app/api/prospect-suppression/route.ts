@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 // ─── GET /api/prospect-suppression ────────────────────────────────────────────
 // Suppression check — call this before generating any outreach draft.
 // Query params (exactly one of):
@@ -11,6 +13,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 // Returns: { suppressed: boolean, reason?, expires_at?, suppression_type? }
 
 export async function GET(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
   const { searchParams } = new URL(req.url);
 
@@ -66,6 +71,9 @@ export async function GET(req: NextRequest) {
 // }
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
 
   let body: Record<string, unknown>;
@@ -128,6 +136,9 @@ export async function POST(req: NextRequest) {
 // Un-flags is_suppressed on company/person if no other active suppression remains.
 
 export async function DELETE(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
 
   let body: Record<string, unknown>;

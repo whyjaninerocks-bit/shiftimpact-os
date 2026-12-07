@@ -23,6 +23,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 import { getModel } from "@/lib/ai-model";
 
+import { requireShiftImpactAdmin } from "@/lib/auth/require-session";
+
 function getSupabase() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -540,6 +542,9 @@ async function runAttributionChain(
 // ─── Main handler ─────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const adminError = await requireShiftImpactAdmin();
+  if (adminError) return adminError;
+
   const supabase = getSupabase();
   const anthropic = getAnthropic();
 

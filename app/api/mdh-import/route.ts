@@ -24,6 +24,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { requireShiftImpactAdmin } from "@/lib/auth/require-session";
+
 interface CsvRow {
   week_number: number;
   reach_unique?: number | null;
@@ -36,6 +38,9 @@ interface CsvRow {
 }
 
 export async function POST(req: NextRequest) {
+  const adminError = await requireShiftImpactAdmin();
+  if (adminError) return adminError;
+
   try {
     const body = await req.json();
     const { campaign_id, filename = "import.csv", rows } = body as {

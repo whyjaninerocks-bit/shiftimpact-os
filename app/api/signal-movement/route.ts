@@ -16,6 +16,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import Anthropic from "@anthropic-ai/sdk";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! });
 
 // ─── Market intelligence — what moves each signal per market ─────────────────
@@ -69,6 +71,9 @@ function signalStatusCount(actual: number | null, target: number, amber: number)
 // ─── Route ───────────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const { campaign_id, week_number } = await req.json();
     if (!campaign_id || week_number == null) {

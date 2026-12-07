@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 // ─── GET /api/prospect-scores ─────────────────────────────────────────────────
 // Score history for a company — ordered newest first.
 // Query params: company_id (required), limit? (default 10)
 
 export async function GET(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
   const { searchParams } = new URL(req.url);
   const company_id = searchParams.get("company_id");
@@ -33,6 +38,9 @@ export async function GET(req: NextRequest) {
 // Body: { company_id, assessment_id, opportunity_score, pursuit_score }
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
 
   let body: Record<string, unknown>;

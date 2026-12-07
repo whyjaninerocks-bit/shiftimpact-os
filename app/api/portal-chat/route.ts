@@ -1,3 +1,4 @@
+import { callerIp, rateLimit } from "@/lib/auth/rate-limit";
 // app/api/portal-chat/route.ts
 // LLM-backed portal Q&A — pulls live campaign signal data from Supabase,
 // passes it to Claude as structured context, streams a data-defensible answer.
@@ -375,6 +376,8 @@ Assigned: Janine Wai — ShiftImpact OS Lead Strategist`;
 // ─── Route handler ────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const limited = await rateLimit("portal-chat", callerIp(req), 60, 3600);
+  if (limited) return limited;
   try {
     const body = await req.json();
     const { campaign_id, question, demo, token } = body as {

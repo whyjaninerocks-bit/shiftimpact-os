@@ -37,6 +37,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type CascadeStatus = "NO CASCADE" | "EARLY SIGNAL" | "CASCADE ACTIVE" | "CASCADE PEAK";
@@ -157,6 +159,9 @@ function buildAmplificationWindow(
 // ─── Route Handler ────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const body: CascadeRequest = await req.json();
     const {
@@ -274,6 +279,9 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const { searchParams } = new URL(req.url);
   const campaign_id = searchParams.get("campaign_id");
 

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 // ─── GET /api/prospect-companies ─────────────────────────────────────────────
 // Query params:
 //   status        — filter by status (Watching|Qualified|Active|Converted|Dismissed)
@@ -11,6 +13,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 //   offset        — pagination offset (default 0)
 
 export async function GET(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
   const { searchParams } = new URL(req.url);
 
@@ -47,6 +52,9 @@ export async function GET(req: NextRequest) {
 //         business_model?, growth_stage?, employee_band?, source_notes? }
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
 
   let body: Record<string, unknown>;
@@ -90,6 +98,9 @@ export async function POST(req: NextRequest) {
 // Body: { id, ...fields to update }
 
 export async function PATCH(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
 
   let body: Record<string, unknown>;

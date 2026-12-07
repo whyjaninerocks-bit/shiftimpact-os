@@ -19,6 +19,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 import { getModel } from "@/lib/ai-model";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 export const maxDuration = 60; // Vercel Pro — 60s function timeout
 
 // ─── Supabase admin client ───────────────────────────────────────────────────
@@ -188,6 +190,9 @@ interface TriggerRequest {
 }
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const body: TriggerRequest = await req.json();
     const {

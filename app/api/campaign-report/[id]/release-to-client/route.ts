@@ -7,7 +7,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requireSession } from "@/lib/auth/require-session";
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
 import { mintPortalToken } from "@/lib/portal/access-token";
 
 function buildClientReleaseEmail(params: {
@@ -85,7 +85,7 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authError = await requireSession();
+  const authError = await requireShiftImpactSession();
   if (authError) return authError;
 
   try {

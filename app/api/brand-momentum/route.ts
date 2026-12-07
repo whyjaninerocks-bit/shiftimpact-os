@@ -22,6 +22,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import Anthropic from "@anthropic-ai/sdk";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 const anthropic = new Anthropic();
 
 // ─── Tool schema ─────────────────────────────────────────────────────────────
@@ -128,6 +130,9 @@ CRITICAL: Return ONLY valid JSON. No explanation, no markdown fences.
 // ─── Route handler ────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const { client_id, period_start } = await req.json();
     if (!client_id || !period_start) {

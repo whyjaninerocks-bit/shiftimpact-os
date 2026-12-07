@@ -10,6 +10,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
@@ -96,6 +98,9 @@ Write for a creative/media agency team who will execute this immediately. Under 
 }
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const { campaign_id } = (await req.json()) as { campaign_id: string };
     if (!campaign_id) {

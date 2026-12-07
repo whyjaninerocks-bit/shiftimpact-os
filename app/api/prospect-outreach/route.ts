@@ -3,6 +3,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getModel } from "@/lib/ai-model";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 // ─── Voice DNA constants ──────────────────────────────────────────────────────
 // Janine Wai's locked voice rules (v1.0, May 2026)
 // Source: voice_dna_janine.md — apply to every outreach draft.
@@ -82,6 +84,9 @@ const OUTREACH_TOOL: Anthropic.Tool = {
 // Query params: company_id OR person_id, status?
 
 export async function GET(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase = createAdminClient();
   const { searchParams } = new URL(req.url);
 
@@ -129,6 +134,9 @@ export async function GET(req: NextRequest) {
 // Returns: { outreach: { id, message_draft, subject_line, status: "Drafted" }, voice_check }
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const supabase  = createAdminClient();
   const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 

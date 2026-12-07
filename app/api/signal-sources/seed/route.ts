@@ -5,6 +5,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { requireShiftImpactAdmin } from "@/lib/auth/require-session";
+
 const DEFAULT_SIGNAL_SOURCES = [
   { source_name: "TikTok Save Rate",                   source_type: "social",        unit: "%",     description: "Hero content saves as % of views — primary Demand signal" },
   { source_name: "TikTok Share Rate",                  source_type: "social",        unit: "%",     description: "Shares as % of views — secondary virality signal" },
@@ -22,6 +24,9 @@ const DEFAULT_SIGNAL_SOURCES = [
 ];
 
 export async function POST(req: NextRequest) {
+  const adminError = await requireShiftImpactAdmin();
+  if (adminError) return adminError;
+
   try {
     const { client_id } = await req.json();
     if (!client_id) {

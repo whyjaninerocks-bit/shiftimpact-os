@@ -26,6 +26,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getModel } from "@/lib/ai-model";
 import Anthropic from "@anthropic-ai/sdk";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 type TrafficLight = "Green" | "Amber" | "Red" | "No Data";
 type ConfidenceBand = "High" | "Medium" | "Low" | "Speculative";
 
@@ -53,6 +55,9 @@ function computeTrafficLight(
 }
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const { campaign_id } = await req.json();
     if (!campaign_id) {

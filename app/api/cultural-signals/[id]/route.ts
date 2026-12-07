@@ -6,10 +6,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isValidDurabilityStatus, suggestReassessDate } from "@/lib/cultural-signal-picker";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const { id } = await params;
   const supabase = createAdminClient();
 
@@ -27,6 +32,9 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const { id } = await params;
   const supabase = createAdminClient();
   const body = await req.json();

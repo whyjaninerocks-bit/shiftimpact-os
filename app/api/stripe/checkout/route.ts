@@ -2,6 +2,11 @@ import { createClient } from "@/lib/supabase/server";
 import { createCheckoutSession } from "@/lib/stripe";
 import { NextResponse } from "next/server";
 
+import { routeDisabled } from "@/lib/auth/require-session";
+
+// Security remediation: the handler is kept below; set to false (one line) to re-enable.
+const ROUTE_DISABLED: boolean = true;
+
 /**
  * POST /api/stripe/checkout
  * Body: { priceId: string, successUrl?: string, cancelUrl?: string }
@@ -10,6 +15,8 @@ import { NextResponse } from "next/server";
  * Respects Connect platform fee if STRIPE_PLATFORM_FEE_PERCENT is set.
  */
 export async function POST(request: Request) {
+  if (ROUTE_DISABLED) return routeDisabled("No ShiftImpact product is sold through Stripe; purchases table does not exist.");
+
   try {
     const supabase = await createClient();
     const {

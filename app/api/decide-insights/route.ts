@@ -6,6 +6,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { requireShiftImpactAdmin } from "@/lib/auth/require-session";
+
 export const dynamic = "force-dynamic";
 
 function pct(n: number, total: number) {
@@ -28,6 +30,9 @@ function countBy<T extends Record<string, unknown>>(
 }
 
 export async function GET(req: NextRequest) {
+  const adminError = await requireShiftImpactAdmin();
+  if (adminError) return adminError;
+
   const supabase = createAdminClient();
 
   // All sessions with at least a decision text

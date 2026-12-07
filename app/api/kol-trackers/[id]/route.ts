@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 export const dynamic = "force-dynamic";
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const { id } = await params;
   const body = await req.json();
   const supabase = createAdminClient();
@@ -18,6 +23,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   const { id } = await params;
   const supabase = createAdminClient();
   const { error } = await supabase.from("kol_trackers").delete().eq("id", id);

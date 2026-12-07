@@ -350,7 +350,7 @@ export async function setFrameLockStatus(campaignId: string, frameBriefId: strin
     // Sprint 9: auto-snapshot predictions on FRAME lock (non-blocking)
     void fetch(`${process.env.NEXT_PUBLIC_APP_URL ?? "https://shiftimpact-os.vercel.app"}/api/prediction-snapshot`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-internal-chain": process.env.INTERNAL_CHAIN_SECRET ?? "" },
       body: JSON.stringify({ campaign_id: campaignId, frame_brief_id: frameBriefId }),
     }).catch(() => { /* non-critical */ });
 

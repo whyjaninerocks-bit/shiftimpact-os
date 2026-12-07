@@ -12,6 +12,8 @@ import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 
+import { requireShiftImpactSession } from "@/lib/auth/require-session";
+
 // ─── Supabase admin client ────────────────────────────────────────────────────
 
 function getSupabase() {
@@ -231,6 +233,9 @@ Generate the cross-channel intelligence report for this week.`;
 // ─── Route handler ────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  const authError = await requireShiftImpactSession();
+  if (authError) return authError;
+
   try {
     const body: CrossChannelReportRequest = await req.json();
     const { campaign_id, week_number } = body;
