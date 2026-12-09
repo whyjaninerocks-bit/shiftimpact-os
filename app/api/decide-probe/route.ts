@@ -1,6 +1,13 @@
 import { callerIp, rateLimit } from "@/lib/auth/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
+import { routeDisabled } from "@/lib/auth/require-session";
+
+// B2C /decide collection suspended (privacy incident N15, founder-approved 9 Dec 2026).
+// Reversible: set to false to re-enable. Handler code below is unchanged.
+const DECIDE_COLLECTION_SUSPENDED: boolean = true;
+const SUSPENDED_REASON = "The /decide experience is paused; no new submissions are collected.";
+
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -236,6 +243,7 @@ function buildUserMessage(
 
 // ── Route handler ─────────────────────────────────────────────────────────────
 export async function POST(req: NextRequest) {
+  if (DECIDE_COLLECTION_SUSPENDED) return routeDisabled(SUSPENDED_REASON);
   const limited = await rateLimit("decide-probe", callerIp(req), 10, 3600);
   if (limited) return limited;
   try {

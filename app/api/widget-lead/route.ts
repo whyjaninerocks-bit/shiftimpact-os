@@ -15,7 +15,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateDecideReportHtml } from "@/lib/email/decide-report";
 
-import { requireShiftImpactAdmin } from "@/lib/auth/require-session";
+import { requireShiftImpactAdmin, routeDisabled } from "@/lib/auth/require-session";
+
+// B2C /decide collection suspended (privacy incident N15, founder-approved 9 Dec 2026).
+// Reversible: set to false to re-enable. Handler code below is unchanged. GET (admin read) is unaffected.
+const DECIDE_COLLECTION_SUSPENDED: boolean = true;
+const SUSPENDED_REASON = "The /decide experience is paused; no new submissions are collected.";
+
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +46,7 @@ export async function OPTIONS() {
 }
 
 export async function POST(req: NextRequest) {
+  if (DECIDE_COLLECTION_SUSPENDED) { const r = routeDisabled(SUSPENDED_REASON); Object.entries(CORS).forEach(([k, v]) => r.headers.set(k, v)); return r; }
   const limited = await rateLimit("widget-lead", callerIp(req), 30, 3600);
   if (limited) return limited;
   const body = await req.json().catch(() => ({}));
@@ -148,6 +155,7 @@ async function matchProspectDomain(
 }
 
 export async function PATCH(req: NextRequest) {
+  if (DECIDE_COLLECTION_SUSPENDED) { const r = routeDisabled(SUSPENDED_REASON); Object.entries(CORS).forEach(([k, v]) => r.headers.set(k, v)); return r; }
   const limited = await rateLimit("widget-lead", callerIp(req), 30, 3600);
   if (limited) return limited;
   const body = await req.json().catch(() => ({}));
